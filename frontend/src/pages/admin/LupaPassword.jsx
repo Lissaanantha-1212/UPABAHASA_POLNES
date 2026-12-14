@@ -52,7 +52,7 @@ export default function LupaPassword() {
     try {
       const { error: resetError } =
         await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: 'https://upabahasa.vercel.app/reset-password',
         });
 
       if (resetError) {
