@@ -25,6 +25,12 @@ const AuthController = {
         });
 
       if (error || !data?.user || !data?.session) {
+        console.error('SUPABASE AUTH LOGIN FAILED:', {
+          status: error?.status,
+          code: error?.code,
+          message: error?.message
+        });
+
         return res.status(401).json({
           success: false,
           message: 'Email atau password salah.'
