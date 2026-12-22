@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 function FormField({
@@ -27,6 +28,7 @@ function FormField({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
+          inputMode={name === 'nim' ? 'numeric' : undefined}
           className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 hover:border-gray-300 focus:border-[#10C35D] focus:ring-4 focus:ring-[#10C35D]/10"
         />
       )}

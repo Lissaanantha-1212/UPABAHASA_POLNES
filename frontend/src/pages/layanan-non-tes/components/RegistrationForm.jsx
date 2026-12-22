@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useRef } from 'react';
+﻿
+import React, { useEffect, useRef } from 'react';
 import {
   CheckCircle2,
   AlertCircle,
@@ -50,9 +51,21 @@ function RegistrationForm({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleEscape);
     };
-  }, []);
+  }, [onClose]);
 
   if (currentProgram.status !== 'open') return null;
+
+  // Validasi khusus NIM: hanya menerima angka 0-9.
+  const handleNimChange = (event) => {
+    const numericValue = event.target.value.replace(/[^0-9]/g, '');
+
+    handleInputChange({
+      target: {
+        name: 'nim',
+        value: numericValue,
+      },
+    });
+  };
 
   return (
     <div
@@ -61,28 +74,22 @@ function RegistrationForm({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="registration-modal-title"
         className="relative my-auto w-full max-w-xl overflow-hidden rounded-2xl border border-green-100 bg-white shadow-2xl"
       >
-
         <div className="h-1.5 bg-gradient-to-r from-[#10C35D] to-[#8BE0A9]" />
 
         {/* HEADER MODAL */}
-
         <div className="flex items-start justify-between gap-4 bg-[#0a3d2e] px-5 py-5 text-white md:px-7">
-
           <div className="flex min-w-0 items-center gap-3">
-
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
               <FileText size={20} />
             </div>
 
             <div className="min-w-0">
-
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-green-200">
                 Pendaftaran Peserta
               </p>
@@ -97,7 +104,6 @@ function RegistrationForm({
               <p className="mt-1 text-xs text-green-100/80">
                 {currentProgram.name}
               </p>
-
             </div>
           </div>
 
@@ -109,16 +115,13 @@ function RegistrationForm({
           >
             <X size={19} />
           </button>
-
         </div>
 
         {/* ISI MODAL */}
-
         <div
           ref={contentRef}
           className="max-h-[calc(100vh-11rem)] overflow-y-auto p-5 md:p-7"
         >
-
           {submissionStatus && (
             <div
               role="status"
@@ -184,9 +187,7 @@ function RegistrationForm({
             aria-busy={isSubmitting}
             className="space-y-4"
           >
-
             <div className="rounded-xl border border-green-100 bg-[#F0FAF4] p-3.5">
-
               <p className="flex items-center gap-2 text-xs font-semibold text-[#0a3d2e]">
                 <Info size={15} className="shrink-0 text-[#10C35D]" />
                 Lengkapi data diri dengan benar.
@@ -196,7 +197,6 @@ function RegistrationForm({
                 Pastikan nomor WhatsApp aktif agar informasi
                 pendaftaran dan jadwal dapat diterima.
               </p>
-
             </div>
 
             <FormField
@@ -208,13 +208,13 @@ function RegistrationForm({
             />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
               <FormField
                 label="NIM"
                 name="nim"
                 value={formData.nim}
-                onChange={handleInputChange}
-                placeholder="Nomor induk"
+                onChange={handleNimChange}
+                placeholder="Masukkan NIM"
+                type="text"
               />
 
               <FormField
@@ -224,7 +224,6 @@ function RegistrationForm({
                 onChange={handleInputChange}
                 placeholder="Contoh: 1A"
               />
-
             </div>
 
             <ProdiCombobox
@@ -244,7 +243,6 @@ function RegistrationForm({
               value={formData.semester}
               onChange={handleInputChange}
             >
-
               <select
                 id="semester"
                 required
@@ -253,19 +251,14 @@ function RegistrationForm({
                 onChange={handleInputChange}
                 className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 outline-none transition hover:border-gray-300 focus:border-[#10C35D] focus:ring-4 focus:ring-[#10C35D]/10"
               >
-
-                <option value="">
-                  Pilih Semester
-                </option>
+                <option value="">Pilih Semester</option>
 
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => (
                   <option key={semester} value={semester}>
                     Semester {semester}
                   </option>
                 ))}
-
               </select>
-
             </FormField>
 
             <FormField
@@ -282,35 +275,29 @@ function RegistrationForm({
               disabled={isSubmitting}
               className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#10C35D] px-4 py-3 text-sm font-bold text-white shadow-md shadow-green-700/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0DAA50] hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-[#10C35D]/25 disabled:cursor-not-allowed disabled:opacity-60"
             >
-
               <Send
                 size={16}
                 className="transition-transform group-hover:translate-x-0.5"
               />
 
               {isSubmitting ? 'Mengirim...' : 'Kirim Formulir'}
-
             </button>
 
             <p className="text-center text-[10px] leading-5 text-gray-400">
               Pastikan seluruh informasi yang dimasukkan
               sudah benar sebelum mengirim formulir.
             </p>
-
           </form>
-
         </div>
 
         <div className="border-t border-gray-100 bg-gray-50 px-5 py-3 text-center">
           <p className="text-[10px] text-gray-400">
-            UPA Bahasa Â· Politeknik Negeri Samarinda
+            UPA Bahasa · Politeknik Negeri Samarinda
           </p>
         </div>
-
       </section>
     </div>
   );
 }
 
 export default RegistrationForm;
-
