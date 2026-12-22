@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 
 const cmsController = require('../controllers/cmsController');
@@ -151,6 +151,13 @@ galleryItemRoutes.delete(
     ...adminOnly,
     cmsController.deleteGallery
 );
+
+// Publish / Unpublish dokumentasi galeri
+router.patch(
+    '/admin/galleries/:id/status',
+    ...adminOnly,
+    cmsController.updateGalleryStatus
+);
 registerCrudRoutes('hero', cmsController.heroCrud, 'image', true);
 registerCrudRoutes('about-profiles', cmsController.profilesCrud, 'image');
 registerCrudRoutes('about-items', cmsController.aboutItemsCrud);
@@ -267,4 +274,5 @@ router.patch(
 );
 
 module.exports = router;
+
 
