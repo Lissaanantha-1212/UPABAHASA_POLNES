@@ -1,5 +1,5 @@
 ﻿
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   AlertCircle,
@@ -24,6 +24,7 @@ function RegistrationForm({
   onClose,
 }) {
   const contentRef = useRef(null);
+  const [nimError, setNimError] = useState('');
 
   useEffect(() => {
     if (submissionStatus && contentRef.current) {
@@ -55,16 +56,34 @@ function RegistrationForm({
 
   if (currentProgram.status !== 'open') return null;
 
-  // Validasi khusus NIM: hanya menerima angka 0-9.
+  // Validasi NIM: hanya angka 0-9.
   const handleNimChange = (event) => {
-    const numericValue = event.target.value.replace(/[^0-9]/g, '');
+    const value = event.target.value;
+
+    if (value !== '' && !/^[0-9]+$/.test(value)) {
+      setNimError('NIM hanya boleh berisi angka.');
+    } else {
+      setNimError('');
+    }
 
     handleInputChange({
       target: {
         name: 'nim',
-        value: numericValue,
+        value,
       },
     });
+  };
+
+  // Mencegah pengiriman jika NIM tidak valid.
+  const handleFormSubmit = (event) => {
+    if (!/^[0-9]+$/.test(formData.nim || '')) {
+      event.preventDefault();
+      setNimError('NIM hanya boleh berisi angka.');
+      return;
+    }
+
+    setNimError('');
+    handleSubmit(event);
   };
 
   return (
@@ -183,7 +202,7 @@ function RegistrationForm({
           )}
 
           <form
-            onSubmit={handleSubmit}
+            onSubmit={handleFormSubmit}
             aria-busy={isSubmitting}
             className="space-y-4"
           >
@@ -208,14 +227,26 @@ function RegistrationForm({
             />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField
-                label="NIM"
-                name="nim"
-                value={formData.nim}
-                onChange={handleNimChange}
-                placeholder="Masukkan NIM"
-                type="text"
-              />
+              <div>
+                <FormField
+                  label="NIM"
+                  name="nim"
+                  value={formData.nim}
+                  onChange={handleNimChange}
+                  placeholder="Masukkan NIM"
+                  type="text"
+                />
+
+                {nimError && (
+                  <p
+                    role="alert"
+                    aria-live="polite"
+                    className="mt-1.5 text-xs font-medium text-red-600"
+                  >
+                    {nimError}
+                  </p>
+                )}
+              </div>
 
               <FormField
                 label="Kelas"
