@@ -233,7 +233,7 @@ function RegistrationForm({
                   name="nim"
                   value={formData.nim}
                   onChange={handleNimChange}
-                  placeholder="Masukkan NIM"
+                  placeholder="Masukkan NIM (wajib berupa angka)"
                   type="text"
                 />
 
