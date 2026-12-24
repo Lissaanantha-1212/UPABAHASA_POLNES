@@ -9,6 +9,7 @@ function FormField({
   placeholder,
   type = 'text',
   children,
+  required = true,
 }) {
   return (
     <div className="min-w-0">
@@ -17,12 +18,15 @@ function FormField({
         className="mb-1.5 block text-xs font-semibold text-gray-700"
       >
         {label}
+        {required && (
+          <span className="ml-1 text-red-500">*</span>
+        )}
       </label>
 
       {children || (
         <input
           id={name}
-          required
+          required={required}
           type={type}
           name={name}
           value={value}

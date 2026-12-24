@@ -24,17 +24,19 @@ function RegistrationForm({
   onClose,
 }) {
   const contentRef = useRef(null);
-  const [nimError, setNimError] = useState('');
+  const [validationMessage, setValidationMessage] = useState('');
 
+  // Scroll ke bagian atas ketika muncul pemberitahuan.
   useEffect(() => {
-    if (submissionStatus && contentRef.current) {
+    if ((submissionStatus || validationMessage) && contentRef.current) {
       contentRef.current.scrollTo({
         top: 0,
         behavior: 'smooth',
       });
     }
-  }, [submissionStatus]);
+  }, [submissionStatus, validationMessage]);
 
+  // Mengunci scroll halaman ketika modal terbuka.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
 
@@ -56,15 +58,9 @@ function RegistrationForm({
 
   if (currentProgram.status !== 'open') return null;
 
-  // Validasi NIM: hanya angka 0-9.
+  // Mengelola perubahan input NIM.
   const handleNimChange = (event) => {
     const value = event.target.value;
-
-    if (value !== '' && !/^[0-9]+$/.test(value)) {
-      setNimError('NIM hanya boleh berisi angka.');
-    } else {
-      setNimError('');
-    }
 
     handleInputChange({
       target: {
@@ -72,19 +68,55 @@ function RegistrationForm({
         value,
       },
     });
+
+    setValidationMessage('');
   };
 
-  // Mencegah pengiriman jika NIM tidak valid.
+  // Mengelola perubahan input lainnya.
+  const handleFieldChange = (event) => {
+    handleInputChange(event);
+    setValidationMessage('');
+  };
+
+  // Validasi seluruh formulir sebelum dikirim.
   const handleFormSubmit = (event) => {
-    if (!/^[0-9]+$/.test(formData.nim || '')) {
-      event.preventDefault();
-      setNimError('NIM hanya boleh berisi angka.');
+    event.preventDefault();
+
+    // Memeriksa semua kolom yang wajib diisi.
+    const requiredFields = [
+      formData.nama,
+      formData.nim,
+      formData.kelas,
+      formData.prodi,
+      formData.semester,
+      formData.noWa,
+    ];
+
+    const isEmpty = requiredFields.some(
+      (value) => !String(value ?? '').trim()
+    );
+
+    if (isEmpty) {
+      setValidationMessage(
+        'Semua kolom wajib diisi. Silakan lengkapi formulir terlebih dahulu.'
+      );
       return;
     }
 
-    setNimError('');
+    // NIM hanya boleh berisi angka 0-9.
+    if (!/^[0-9]+$/.test(String(formData.nim).trim())) {
+      setValidationMessage(
+        'NIM hanya boleh berisi angka. Silakan periksa kembali NIM Anda.'
+      );
+      return;
+    }
+
+    // Semua validasi berhasil, lanjutkan pengiriman ke API.
+    setValidationMessage('');
     handleSubmit(event);
   };
+
+  if (!currentProgram || currentProgram.status !== 'open') return null;
 
   return (
     <div
@@ -141,6 +173,31 @@ function RegistrationForm({
           ref={contentRef}
           className="max-h-[calc(100vh-11rem)] overflow-y-auto p-5 md:p-7"
         >
+          {/* PEMBERITAHUAN VALIDASI */}
+          {validationMessage && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5"
+            >
+              <AlertCircle
+                size={19}
+                className="mt-0.5 shrink-0 text-red-600"
+              />
+
+              <div>
+                <p className="text-sm font-bold text-red-800">
+                  Formulir belum dapat dikirim
+                </p>
+
+                <p className="mt-1 text-xs leading-5 text-red-700">
+                  {validationMessage}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* STATUS PENGIRIMAN DARI API */}
           {submissionStatus && (
             <div
               role="status"
@@ -203,9 +260,11 @@ function RegistrationForm({
 
           <form
             onSubmit={handleFormSubmit}
+            noValidate
             aria-busy={isSubmitting}
             className="space-y-4"
           >
+            {/* INFORMASI FORMULIR */}
             <div className="rounded-xl border border-green-100 bg-[#F0FAF4] p-3.5">
               <p className="flex items-center gap-2 text-xs font-semibold text-[#0a3d2e]">
                 <Info size={15} className="shrink-0 text-[#10C35D]" />
@@ -216,70 +275,72 @@ function RegistrationForm({
                 Pastikan nomor WhatsApp aktif agar informasi
                 pendaftaran dan jadwal dapat diterima.
               </p>
+
+              <p className="mt-1 pl-[23px] text-[11px] text-gray-500">
+                <span className="font-semibold text-red-500">*</span>
+                {' '}Menandakan kolom wajib diisi.
+              </p>
             </div>
 
+            {/* NAMA LENGKAP */}
             <FormField
               label="Nama Lengkap"
               name="nama"
               value={formData.nama}
-              onChange={handleInputChange}
+              onChange={handleFieldChange}
               placeholder="Contoh: Budi Santoso"
             />
 
+            {/* NIM DAN KELAS */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <FormField
-                  label="NIM"
-                  name="nim"
-                  value={formData.nim}
-                  onChange={handleNimChange}
-                  placeholder="Masukkan NIM (wajib berupa angka)"
-                  type="text"
-                />
-
-                {nimError && (
-                  <p
-                    role="alert"
-                    aria-live="polite"
-                    className="mt-1.5 text-xs font-medium text-red-600"
-                  >
-                    {nimError}
-                  </p>
-                )}
-              </div>
+              <FormField
+                label="NIM"
+                name="nim"
+                value={formData.nim}
+                onChange={handleNimChange}
+                placeholder="Masukkan NIM"
+                type="text"
+              />
 
               <FormField
                 label="Kelas"
                 name="kelas"
                 value={formData.kelas}
-                onChange={handleInputChange}
+                onChange={handleFieldChange}
                 placeholder="Contoh: 1A"
               />
             </div>
 
+            {/* PROGRAM STUDI */}
             <ProdiCombobox
               value={formData.prodi}
               options={majorsList}
-              onChange={(value) =>
+              onChange={(value) => {
                 handleInputChange({
-                  target: { name: 'prodi', value },
-                })
-              }
+                  target: {
+                    name: 'prodi',
+                    value,
+                  },
+                });
+
+                setValidationMessage('');
+              }}
               required
             />
 
+            {/* SEMESTER */}
             <FormField
               label="Semester"
               name="semester"
               value={formData.semester}
-              onChange={handleInputChange}
+              onChange={handleFieldChange}
             >
               <select
                 id="semester"
                 required
                 name="semester"
                 value={formData.semester}
-                onChange={handleInputChange}
+                onChange={handleFieldChange}
                 className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 outline-none transition hover:border-gray-300 focus:border-[#10C35D] focus:ring-4 focus:ring-[#10C35D]/10"
               >
                 <option value="">Pilih Semester</option>
@@ -292,15 +353,17 @@ function RegistrationForm({
               </select>
             </FormField>
 
+            {/* NOMOR WHATSAPP */}
             <FormField
               label="Nomor WhatsApp / HP Aktif"
               name="noWa"
               value={formData.noWa}
-              onChange={handleInputChange}
+              onChange={handleFieldChange}
               placeholder="08xxxxxxxxxx"
               type="tel"
             />
 
+            {/* TOMBOL KIRIM */}
             <button
               type="submit"
               disabled={isSubmitting}
@@ -321,6 +384,7 @@ function RegistrationForm({
           </form>
         </div>
 
+        {/* FOOTER */}
         <div className="border-t border-gray-100 bg-gray-50 px-5 py-3 text-center">
           <p className="text-[10px] text-gray-400">
             UPA Bahasa · Politeknik Negeri Samarinda
