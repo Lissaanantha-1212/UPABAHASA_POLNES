@@ -27,6 +27,27 @@ export default function PreviewSection({
 
   const CategoryIcon = selectedCategoryInfo?.icon || BookOpen;
   const categoryLabel = selectedCategoryInfo?.title || selectedCategory;
+  const isGrammar = selectedCategory === "Grammar";
+
+  const levelLabels = {
+    singkat: "Paket Ringkas",
+    sedang: "Paket Standar",
+    panjang: "Paket Lengkap",
+  };
+
+  const questionCounts = {
+    singkat: 5,
+    sedang: 10,
+    panjang: 15,
+  };
+
+  const levelLabel = isGrammar
+    ? levelLabels[String(selectedLevel).toLowerCase()] || selectedLevel
+    : selectedLevel;
+
+  const levelDescription = isGrammar
+    ? `${questionCounts[String(selectedLevel).toLowerCase()] || 0} Soal`
+    : selectedLevel;
 
   return (
     <div className="min-h-screen bg-[#f7faf8] px-5 py-12">
@@ -74,12 +95,18 @@ export default function PreviewSection({
             <div className="rounded-xl bg-[#f5faf6] p-4">
               <div className="flex items-center gap-2 text-gray-500">
                 <BookOpen size={17} />
-                <span className="text-xs font-medium">Tingkat Latihan</span>
+                <span className="text-xs font-medium">{isGrammar ? "Paket Latihan" : "Tingkat Latihan"}</span>
               </div>
 
               <p className="mt-3 text-base font-bold text-[#173d2d]">
-                {selectedLevel}
+                {levelLabel}
               </p>
+
+              {isGrammar && (
+                <p className="mt-1 text-sm font-medium text-[#0b9d4a]">
+                  {levelDescription}
+                </p>
+              )}
             </div>
           </div>
 
@@ -131,4 +158,5 @@ export default function PreviewSection({
     </div>
   );
 }
+
 

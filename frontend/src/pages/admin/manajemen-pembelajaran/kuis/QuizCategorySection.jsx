@@ -641,7 +641,11 @@ export default function QuizCategorySection({ category, onNotify }) {
       </div>
 
       {activeTab === 'all' && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div
+          className={`grid grid-cols-1 ${
+            category === 'structure' ? '' : 'sm:grid-cols-3'
+          } gap-3`}
+        >
           <div className="rounded-xl border border-green-200 bg-green-50 p-4">
             <p className="text-xs font-medium text-green-700">Total Soal</p>
             <p className="mt-1 text-2xl font-bold text-[#0a3d2e]">
@@ -650,21 +654,25 @@ export default function QuizCategorySection({ category, onNotify }) {
             <p className="text-xs text-green-700">Seluruh soal dalam bank</p>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-500">Paket Soal</p>
-            <p className="mt-1 text-2xl font-bold text-gray-800">
-              {totalPackageCount}
-            </p>
-            <p className="text-xs text-gray-500">Jumlah paket tersimpan</p>
-          </div>
+          {category !== 'structure' && (
+            <>
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-xs font-medium text-gray-500">Paket Soal</p>
+                <p className="mt-1 text-2xl font-bold text-gray-800">
+                  {totalPackageCount}
+                </p>
+                <p className="text-xs text-gray-500">Jumlah paket tersimpan</p>
+              </div>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-500">Soal Mandiri</p>
-            <p className="mt-1 text-2xl font-bold text-gray-800">
-              {totalStandaloneCount}
-            </p>
-            <p className="text-xs text-gray-500">Jumlah soal mandiri tersimpan</p>
-          </div>
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-xs font-medium text-gray-500">Soal Mandiri</p>
+                <p className="mt-1 text-2xl font-bold text-gray-800">
+                  {totalStandaloneCount}
+                </p>
+                <p className="text-xs text-gray-500">Jumlah soal mandiri tersimpan</p>
+              </div>
+            </>
+          )}
         </div>
       )}
 

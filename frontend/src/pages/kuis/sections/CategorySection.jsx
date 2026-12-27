@@ -53,6 +53,8 @@ export default function CategorySection({
   onSelectLevel,
   onContinue,
 }) {
+  const isGrammar = selectedCategory === "Grammar";
+
   return (
     <div className="min-h-screen bg-[#f7faf8]">
       <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#0A3D2E] via-[#105B40] to-[#0A3D2E] text-white">
@@ -164,15 +166,17 @@ export default function CategorySection({
           <section className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
             <div className="mb-6">
               <p className="text-sm font-semibold uppercase tracking-wider text-[#10a653]">
-                Tingkat Kesulitan
+                {isGrammar ? "Paket Latihan" : "Tingkat Kesulitan"}
               </p>
 
               <h2 className="mt-2 text-xl font-bold text-[#173d2d]">
-                Pilih Tingkat Latihan
+                {isGrammar ? "Pilih Paket Latihan" : "Pilih Tingkat Latihan"}
               </h2>
 
               <p className="mt-2 text-sm text-gray-500">
-                Tentukan tingkat latihan sesuai kebutuhanmu.
+                {isGrammar
+                  ? "Pilih jumlah soal yang ingin kamu kerjakan."
+                  : "Tentukan tingkat latihan sesuai kebutuhanmu."}
               </p>
             </div>
 
@@ -193,7 +197,13 @@ export default function CategorySection({
                   >
                     <div className="flex items-center justify-between">
                       <h3 className="font-bold text-[#173d2d]">
-                        {level.title}
+                        {isGrammar
+                          ? {
+                              singkat: "Paket Ringkas",
+                              sedang: "Paket Standar",
+                              panjang: "Paket Lengkap",
+                            }[level.id]
+                          : level.title}
                       </h3>
 
                       {isSelected && (
@@ -205,7 +215,13 @@ export default function CategorySection({
                     </div>
 
                     <p className="mt-2 text-sm leading-6 text-gray-500">
-                      {level.description}
+                      {isGrammar
+                        ? {
+                            singkat: "5 Soal",
+                            sedang: "10 Soal",
+                            panjang: "15 Soal",
+                          }[level.id]
+                        : level.description}
                     </p>
                   </button>
                 );
@@ -229,4 +245,7 @@ export default function CategorySection({
     </div>
   );
 }
+
+
+
 
