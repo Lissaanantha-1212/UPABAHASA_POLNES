@@ -179,6 +179,7 @@ export default function QuizCategorySection({ category, onNotify }) {
       body.append('stimulus_note', formData.stimulus_note || '');
       body.append('reading_text', formData.reading_text || '');
       body.append('reading_instruction', formData.reading_instruction || '');
+      if (category === 'reading') body.append('level', formData.level || '');
       body.append('questions', JSON.stringify(formData.questions || []));
       if (formData.audioFile) body.append('audioFile', formData.audioFile);
 
@@ -612,6 +613,18 @@ export default function QuizCategorySection({ category, onNotify }) {
     (item) => item.type === 'standalone'
   ).length;
 
+  const totalShortPackageCount = items.filter(
+    (item) => item.type === 'package' && item.level === 'singkat'
+  ).length;
+
+  const totalMediumPackageCount = items.filter(
+    (item) => item.type === 'package' && item.level === 'sedang'
+  ).length;
+
+  const totalLongPackageCount = items.filter(
+    (item) => item.type === 'package' && item.level === 'panjang'
+  ).length;
+
   return (
     <div className="space-y-5">
       <audio
@@ -654,7 +667,33 @@ export default function QuizCategorySection({ category, onNotify }) {
             <p className="text-xs text-green-700">Seluruh soal dalam bank</p>
           </div>
 
-          {category !== 'structure' && (
+          {category === 'reading' ? (
+            <>
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-xs font-medium text-gray-500">Total Paket Singkat</p>
+                <p className="mt-1 text-2xl font-bold text-gray-800">
+                  {totalShortPackageCount}
+                </p>
+                <p className="text-xs text-gray-500">Paket Reading 5 soal</p>
+              </div>
+
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-xs font-medium text-gray-500">Total Paket Sedang</p>
+                <p className="mt-1 text-2xl font-bold text-gray-800">
+                  {totalMediumPackageCount}
+                </p>
+                <p className="text-xs text-gray-500">Paket Reading 10 soal</p>
+              </div>
+
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-xs font-medium text-gray-500">Total Paket Panjang</p>
+                <p className="mt-1 text-2xl font-bold text-gray-800">
+                  {totalLongPackageCount}
+                </p>
+                <p className="text-xs text-gray-500">Paket Reading 15 soal</p>
+              </div>
+            </>
+          ) : category !== 'structure' ? (
             <>
               <div className="rounded-xl border border-gray-200 bg-white p-4">
                 <p className="text-xs font-medium text-gray-500">Paket Soal</p>
@@ -672,7 +711,7 @@ export default function QuizCategorySection({ category, onNotify }) {
                 <p className="text-xs text-gray-500">Jumlah soal mandiri tersimpan</p>
               </div>
             </>
-          )}
+          ) : null}
         </div>
       )}
 
@@ -898,7 +937,7 @@ export default function QuizCategorySection({ category, onNotify }) {
                 aria-label="Tutup modal"
                 className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 disabled:opacity-40"
               >
-                <span className="text-xl leading-none">Ãƒâ€”</span>
+                <span className="text-xl leading-none">×</span>
               </button>
             </div>
 

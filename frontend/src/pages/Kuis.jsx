@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import CategorySection from "./kuis/sections/CategorySection";
 import PreviewSection from "./kuis/sections/PreviewSection";
@@ -180,6 +180,22 @@ export default function Kuis() {
 
       if (questions.length === 0) {
         throw new Error("Belum ada soal yang dapat ditampilkan.");
+      }
+
+      if (mapCategory(selectedCategory) === "reading") {
+        const requiredCounts = {
+          singkat: 5,
+          sedang: 10,
+          panjang: 15,
+        };
+
+        const requiredCount = requiredCounts[mapLevel(selectedLevel)];
+
+        if (questions.length !== requiredCount) {
+          throw new Error(
+            `Paket Reading ${selectedLevel} seharusnya berisi ${requiredCount} soal, tetapi server mengirim ${questions.length} soal. Silakan hubungi administrator.`
+          );
+        }
       }
 
       setQuizQuestions(questions);

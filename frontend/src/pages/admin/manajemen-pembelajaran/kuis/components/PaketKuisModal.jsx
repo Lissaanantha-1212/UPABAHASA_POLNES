@@ -11,6 +11,12 @@ import * as XLSX from 'xlsx';
 const API_URL = 'https://upabahasa-polnes-4p4a.vercel.app/api/quizzes';
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
+const READING_LEVELS = {
+  singkat: 5,
+  sedang: 10,
+  panjang: 15,
+};
+
 const createEmptyQuestion = () => ({
   question_text: '',
   subtopic: '',
@@ -142,6 +148,7 @@ export default function PaketKuisModal({
   const label = categoryLabel[category] || 'Kuis';
 
   const [name, setName] = useState('');
+  const [level, setLevel] = useState('');
   const [stimulusNote, setStimulusNote] = useState('');
   const [readingText, setReadingText] = useState('');
   const [audioFile, setAudioFile] = useState(null);
@@ -155,6 +162,7 @@ export default function PaketKuisModal({
   useEffect(() => {
     if (!initialData) {
       setName('');
+      setLevel('');
       setStimulusNote('');
       setReadingText('');
       setAudioFile(null);
@@ -168,6 +176,7 @@ export default function PaketKuisModal({
     }
 
     setName(initialData.name || '');
+    setLevel(initialData.level || '');
     setStimulusNote(initialData.stimulus_note || '');
     setReadingText(initialData.reading_text || '');
     setAudioFile(null);
@@ -179,6 +188,41 @@ export default function PaketKuisModal({
     setExcelError('');
   }, [initialData]);
 
+  const handleLevelChange = (nextLevel) => {
+    const requiredCount = READING_LEVELS[nextLevel];
+
+    if (!requiredCount) {
+      setLevel('');
+      setQuestions([]);
+      return;
+    }
+
+    if (requiredCount < questions.length) {
+      const confirmed = window.confirm(
+        `Tier ini hanya membutuhkan ${requiredCount} soal. ${questions.length - requiredCount} soal terakhir akan dihapus. Lanjutkan?`
+      );
+
+      if (!confirmed) return;
+    }
+
+    setLevel(nextLevel);
+
+    setQuestions((current) => {
+      if (current.length >= requiredCount) {
+        return current.slice(0, requiredCount);
+      }
+
+      return [
+        ...current,
+        ...Array.from(
+          { length: requiredCount - current.length },
+          () => createEmptyQuestion()
+        ),
+      ];
+    });
+
+    setError('');
+  };
   const updateQuestion = (index, field, value) => {
     setQuestions((current) =>
       current.map((question, i) =>
@@ -316,25 +360,44 @@ export default function PaketKuisModal({
   const applyExcelQuestions = () => {
     if (!excelPreview.length) return;
 
+    if (category === 'reading') {
+      const requiredCount = READING_LEVELS[level];
+
+      if (!requiredCount) {
+        setExcelError('Pilih tingkat paket Reading terlebih dahulu.');
+        return;
+      }
+
+      if (excelPreview.length !== requiredCount) {
+        setExcelError(
+          `Tier ${level} membutuhkan tepat ${requiredCount} soal. File Excel berisi ${excelPreview.length} soal.`
+        );
+        return;
+      }
+    }
+
     const invalidIndex = excelPreview.findIndex(
       (question) => !isValidImportedQuestion(question)
     );
 
     if (invalidIndex !== -1) {
       setExcelError(
-        `Soal pada baris data ${invalidIndex + 1} belum valid. Periksa pertanyaan, subtopik, pilihan AÃ¢â‚¬â€œC, kunci, pembahasan, dan rekomendasi materi.`
+        `Soal pada baris data ${invalidIndex + 1} belum valid. Periksa pertanyaan, subtopik, pilihan A-D, kunci, pembahasan, dan rekomendasi materi.`
       );
       return;
     }
 
-    setQuestions((current) => [
-      ...current,
-      ...excelPreview.map((question) => ({
-        ...question,
-        options: question.options.map((option) => ({ ...option })),
-        correct_answer: [...question.correct_answer],
-      })),
-    ]);
+    const importedQuestions = excelPreview.map((question) => ({
+      ...question,
+      options: question.options.map((option) => ({ ...option })),
+      correct_answer: [...question.correct_answer],
+    }));
+
+    if (category === 'reading') {
+      setQuestions(importedQuestions);
+    } else {
+      setQuestions((current) => [...current, ...importedQuestions]);
+    }
 
     setExcelPreview([]);
     setExcelFileName('');
@@ -392,6 +455,20 @@ export default function PaketKuisModal({
     if (category === 'reading' && !readingText.trim()) {
       setError('Teks bacaan wajib diisi untuk paket Reading.');
       return;
+    }
+
+    if (category === 'reading') {
+      const requiredCount = READING_LEVELS[level];
+
+      if (!requiredCount) {
+        setError('Pilih tingkat paket Reading terlebih dahulu.');
+        return;
+      }
+
+      if (questions.length !== requiredCount) {
+        setError('Paket Reading tingkat ' + level + ' wajib memiliki tepat ' + requiredCount + ' soal. Saat ini terdapat ' + questions.length + ' soal.');
+        return;
+      }
     }
 
     if (questions.length === 0) {
@@ -462,6 +539,7 @@ export default function PaketKuisModal({
 
     onSave({
       name: name.trim(),
+      level: category === 'reading' ? level : null,
       stimulus_note: stimulusNote.trim(),
       reading_text: category === 'reading' ? readingText.trim() : '',
       reading_instruction: '',
@@ -544,6 +622,28 @@ export default function PaketKuisModal({
               </p>
             </div>
 
+            {category === 'reading' && (
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Tingkat Paket Reading <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={level}
+                  onChange={(event) => handleLevelChange(event.target.value)}
+                  disabled={saving}
+                  className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#10C35D]"
+                >
+                  <option value="">Pilih tingkat paket</option>
+                  <option value="singkat">Singkat (5 soal)</option>
+                  <option value="sedang">Sedang (10 soal)</option>
+                  <option value="panjang">Panjang (15 soal)</option>
+                </select>
+                <p className="mt-1 text-xs text-gray-400">
+                  Jumlah soal akan disesuaikan otomatis berdasarkan tingkat paket.
+                </p>
+              </div>
+            )}
+
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
                 {category === 'reading' || category === 'listening' ? 'Instruksi' : 'Catatan Stimulus'} <span className="text-red-500">*</span>
@@ -554,7 +654,7 @@ export default function PaketKuisModal({
                 value={stimulusNote}
                 onChange={(event) => setStimulusNote(event.target.value)}
                 disabled={saving}
-                placeholder={category === 'reading' ? "Contoh: Bacalah teks berikut dengan saksama, kemudian jawablah pertanyaan berdasarkan informasi dalam bacaan." : "Contoh: Audio digunakan untuk menjawab soal nomor 1â€“5."}
+                placeholder={category === 'reading' ? "Contoh: Bacalah teks berikut dengan saksama, kemudian jawablah pertanyaan berdasarkan informasi dalam bacaan." : "Contoh: Audio digunakan untuk menjawab soal nomor 1–5."}
                 className="w-full resize-y rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#10C35D]"
               />
 
@@ -835,11 +935,18 @@ export default function PaketKuisModal({
                   Daftar Soal {label}
                 </h4>
 
+                  {category === 'reading' && (
+                    <p className="mt-2 text-sm font-semibold text-[#0a3d2e]">
+                      Jumlah soal: {questions.length}/{READING_LEVELS[level] || 0}
+                    </p>
+                  )}
+
                 <p className="mt-1 text-xs text-gray-500">
                   Setiap soal wajib memiliki subtopik, tiga pilihan minimum, kunci, pembahasan, dan rekomendasi materi.
                 </p>
               </div>
 
+              {category !== 'reading' && (
               <button
                 type="button"
                 onClick={addQuestion}
@@ -848,6 +955,7 @@ export default function PaketKuisModal({
               >
                 <Plus size={16} /> Tambah Soal
               </button>
+              )}
             </div>
 
             {questions.length === 0 && (
@@ -874,6 +982,7 @@ export default function PaketKuisModal({
                     Soal {index + 1}
                   </h5>
 
+                  {category !== 'reading' && (
                   <button
                     type="button"
                     onClick={() => removeQuestion(index)}
@@ -883,6 +992,7 @@ export default function PaketKuisModal({
                   >
                     <Trash2 size={16} />
                   </button>
+                  )}
                 </div>
 
                 <div>

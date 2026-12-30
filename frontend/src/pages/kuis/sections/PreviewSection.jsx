@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {
   FileText,
   BookOpen,
@@ -41,12 +41,22 @@ export default function PreviewSection({
     panjang: 15,
   };
 
-  const levelLabel = isGrammar
-    ? levelLabels[String(selectedLevel).toLowerCase()] || selectedLevel
-    : selectedLevel;
+  const normalizedLevel = String(selectedLevel || "").toLowerCase();
 
-  const levelDescription = isGrammar
-    ? `${questionCounts[String(selectedLevel).toLowerCase()] || 0} Soal`
+  const readingLevelLabels = {
+    singkat: "Singkat",
+    sedang: "Sedang",
+    panjang: "Panjang",
+  };
+
+  const levelLabel = isGrammar
+    ? levelLabels[normalizedLevel] || selectedLevel
+    : selectedCategory === "Reading"
+      ? readingLevelLabels[normalizedLevel] || selectedLevel
+      : selectedLevel;
+
+  const levelDescription = isGrammar || selectedCategory === "Reading"
+    ? `${questionCounts[normalizedLevel] || 0} Soal`
     : selectedLevel;
 
   return (
@@ -76,8 +86,8 @@ export default function PreviewSection({
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-gray-500">
-            Periksa kembali kategori dan tingkat latihan sebelum memulai
-            pengerjaan.
+            Periksa kembali kategori dan {isGrammar ? "paket" : "tingkat"} latihan
+            sebelum memulai pengerjaan.
           </p>
 
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -102,7 +112,7 @@ export default function PreviewSection({
                 {levelLabel}
               </p>
 
-              {isGrammar && (
+              {(isGrammar || selectedCategory === "Reading") && (
                 <p className="mt-1 text-sm font-medium text-[#0b9d4a]">
                   {levelDescription}
                 </p>
@@ -124,8 +134,8 @@ export default function PreviewSection({
 
                 <p className="mt-2 text-xs leading-6 text-[#37694c]">
                   Soal latihan akan disiapkan dan dipilih oleh sistem
-                  berdasarkan kategori serta tingkat latihan yang kamu pilih.
-                  Pastikan kamu siap sebelum memulai pengerjaan.
+                  berdasarkan kategori serta {isGrammar ? "paket" : "tingkat"} latihan
+                  yang kamu pilih. Pastikan kamu siap sebelum memulai pengerjaan.
                 </p>
               </div>
             </div>

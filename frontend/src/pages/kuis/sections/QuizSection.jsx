@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {
   Headphones,
   Play,
@@ -45,7 +45,10 @@ export default function QuizSection({
                 ? "Structure / Grammar"
                 : selectedCategory}
               {" • "}
-              {selectedLevel}
+              {selectedCategory === "Reading"
+                ? String(selectedLevel || "").charAt(0).toUpperCase() +
+                  String(selectedLevel || "").slice(1).toLowerCase()
+                : selectedLevel}
             </p>
 
             <h1 className="mt-1 text-base font-bold text-[#173d2d]">

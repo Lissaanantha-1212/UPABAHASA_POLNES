@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -54,6 +54,7 @@ export default function CategorySection({
   onContinue,
 }) {
   const isGrammar = selectedCategory === "Grammar";
+  const isReading = selectedCategory === "Reading";
 
   return (
     <div className="min-h-screen bg-[#f7faf8]">
@@ -221,7 +222,13 @@ export default function CategorySection({
                             sedang: "10 Soal",
                             panjang: "15 Soal",
                           }[level.id]
-                        : level.description}
+                        : isReading
+                          ? {
+                              singkat: "5 Soal",
+                              sedang: "10 Soal",
+                              panjang: "15 Soal",
+                            }[level.id]
+                          : level.description}
                     </p>
                   </button>
                 );
