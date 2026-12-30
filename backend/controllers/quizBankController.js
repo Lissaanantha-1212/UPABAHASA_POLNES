@@ -292,6 +292,7 @@ const getPackageById = asyncHandler(async (req, res) => {
 const createPackage = asyncHandler(async (req, res) => {
     const {
         category,
+        level,
         reading_text,
         reading_instruction
     } = req.body;
@@ -318,6 +319,28 @@ const createPackage = asyncHandler(async (req, res) => {
         return res.status(400).json({
             message: 'Paket wajib memiliki minimal satu soal.'
         });
+    }
+
+    if (category === 'reading') {
+        if (!validLevel(level)) {
+            return res.status(400).json({
+                message: 'Tingkat paket Reading tidak valid.'
+            });
+        }
+
+        const requiredQuestionCounts = {
+            singkat: 5,
+            sedang: 10,
+            panjang: 15
+        };
+
+        const requiredCount = requiredQuestionCounts[level];
+
+        if (questions.length !== requiredCount) {
+            return res.status(400).json({
+                message: `Paket ${level} wajib memiliki tepat ${requiredCount} soal. Saat ini terdapat ${questions.length} soal.`
+            });
+        }
     }
 
     for (let index = 0; index < questions.length; index++) {
@@ -375,8 +398,8 @@ const createPackage = asyncHandler(async (req, res) => {
             `INSERT INTO public.quiz_packages
                 (category, name, audio_file,
                  audio_duration_seconds, reading_text,
-                 reading_instruction, is_active)
-             VALUES ($1, $2, $3, $4, $5, $6, FALSE)
+                 reading_instruction, level, is_active)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)
              RETURNING *`,
             [
                 category,
@@ -384,7 +407,8 @@ const createPackage = asyncHandler(async (req, res) => {
                 uploadedAudio?.objectPath || null,
                 uploadedAudio?.duration || null,
                 reading_text || null,
-                reading_instruction || null
+                reading_instruction || null,
+                category === 'reading' ? level : null
             ]
         );
 
@@ -543,6 +567,17 @@ const updatePackage = asyncHandler(async (req, res) => {
             });
         }
 
+        const hasLevelUpdate =
+            Object.prototype.hasOwnProperty.call(req.body, 'level');
+
+        const nextLevel = category === 'reading'
+            ? (
+                hasLevelUpdate
+                    ? req.body.level
+                    : currentPackage.level
+            )
+            : null;
+
         const nextIsActive = hasActiveUpdate
             ? requestedActive
             : currentPackage.is_active;
@@ -563,6 +598,34 @@ const updatePackage = asyncHandler(async (req, res) => {
         );
 
         const children = childResult.rows;
+
+        if (category === 'reading' && (hasLevelUpdate || nextIsActive)) {
+            if (!validLevel(nextLevel)) {
+                await client.query('ROLLBACK');
+                transactionStarted = false;
+
+                return res.status(400).json({
+                    message: 'Tingkat paket Reading tidak valid.'
+                });
+            }
+
+            const requiredQuestionCounts = {
+                singkat: 5,
+                sedang: 10,
+                panjang: 15
+            };
+
+            const requiredCount = requiredQuestionCounts[nextLevel];
+
+            if (children.length !== requiredCount) {
+                await client.query('ROLLBACK');
+                transactionStarted = false;
+
+                return res.status(400).json({
+                    message: `Paket ${nextLevel} wajib memiliki tepat ${requiredCount} soal. Saat ini terdapat ${children.length} soal.`
+                });
+            }
+        }
 
         if (category !== currentPackage.category) {
             const incompatible = children.some(
@@ -642,9 +705,10 @@ const updatePackage = asyncHandler(async (req, res) => {
                  audio_duration_seconds = $3,
                  reading_text = $4,
                  reading_instruction = $5,
-                 is_active = $6,
+                 level = $6,
+                 is_active = $7,
                  updated_at = NOW()
-             WHERE id = $7
+             WHERE id = $8
              RETURNING *`,
             [
                 category,
@@ -652,6 +716,7 @@ const updatePackage = asyncHandler(async (req, res) => {
                 nextAudioDuration,
                 nextReadingText,
                 nextReadingInstruction,
+                nextLevel,
                 nextIsActive,
                 id
             ]
@@ -856,6 +921,42 @@ const createQuestion = asyncHandler(async (req, res) => {
 
             category = packageResult.rows[0].category;
             questionLevel = null;
+            const packageLevel = packageResult.rows[0].level;
+
+            if (category === 'reading' && packageLevel) {
+                const requiredCounts = {
+                    singkat: 5,
+                    sedang: 10,
+                    panjang: 15
+                };
+
+                const requiredCount = requiredCounts[packageLevel];
+
+                if (!requiredCount) {
+                    await client.query('ROLLBACK');
+                    transactionStarted = false;
+
+                    return res.status(400).json({
+                        message: 'Level paket Reading tidak valid.'
+                    });
+                }
+
+                const countResult = await client.query(
+                    'SELECT COUNT(*)::INTEGER AS total FROM public.quiz_questions WHERE package_id = $1',
+                    [packageId]
+                );
+
+                const currentCount = countResult.rows[0].total;
+
+                if (currentCount >= requiredCount) {
+                    await client.query('ROLLBACK');
+                    transactionStarted = false;
+
+                    return res.status(400).json({
+                        message: 'Paket Reading ' + packageLevel + ' sudah mencapai batas ' + requiredCount + ' soal.'
+                    });
+                }
+            }
         } else {
             if (!validLevel(level)) {
                 await client.query('ROLLBACK');
@@ -1300,11 +1401,3 @@ module.exports = {
     updateQuestion,
     deactivateQuestion
 };
-
-
-
-
-
-
-
-

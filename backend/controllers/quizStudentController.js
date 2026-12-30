@@ -1,4 +1,4 @@
-﻿const db = require('../config/db.pg');
+const db = require('../config/db.pg');
 const crypto = require('crypto');
 const storageService = require('../services/storageService');
 const { selectQuizItems } = require('../utils/quizBankSelector');
@@ -333,6 +333,7 @@ exports.startQuiz = asyncHandler(async (req, res) => {
              JOIN public.quiz_questions q
                ON q.package_id = p.id
              WHERE p.category = $1
+               AND p.level = $2
                AND p.is_active = TRUE
                AND NOT EXISTS (
                    SELECT 1
@@ -341,9 +342,8 @@ exports.startQuiz = asyncHandler(async (req, res) => {
                      AND inactive_q.is_active = FALSE
                )
              ORDER BY p.id, q.id`,
-            [category]
+            [category, level]
         );
-
         const packages = new Map();
 
         for (const row of packageResult.rows) {
