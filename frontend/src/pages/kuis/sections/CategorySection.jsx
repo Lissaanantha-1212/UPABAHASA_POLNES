@@ -55,6 +55,7 @@ export default function CategorySection({
 }) {
   const isGrammar = selectedCategory === "Grammar";
   const isReading = selectedCategory === "Reading";
+  const isPackageCategory = isGrammar || isReading;
 
   return (
     <div className="min-h-screen bg-[#f7faf8]">
@@ -167,15 +168,15 @@ export default function CategorySection({
           <section className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
             <div className="mb-6">
               <p className="text-sm font-semibold uppercase tracking-wider text-[#10a653]">
-                {isGrammar ? "Paket Latihan" : "Tingkat Kesulitan"}
+                {isPackageCategory ? "Paket Latihan" : "Tingkat Kesulitan"}
               </p>
 
               <h2 className="mt-2 text-xl font-bold text-[#173d2d]">
-                {isGrammar ? "Pilih Paket Latihan" : "Pilih Tingkat Latihan"}
+                {isPackageCategory ? "Pilih Paket Latihan" : "Pilih Tingkat Latihan"}
               </h2>
 
               <p className="mt-2 text-sm text-gray-500">
-                {isGrammar
+                {isPackageCategory
                   ? "Pilih jumlah soal yang ingin kamu kerjakan."
                   : "Tentukan tingkat latihan sesuai kebutuhanmu."}
               </p>
@@ -198,7 +199,7 @@ export default function CategorySection({
                   >
                     <div className="flex items-center justify-between">
                       <h3 className="font-bold text-[#173d2d]">
-                        {isGrammar
+                        {isPackageCategory
                           ? {
                               singkat: "Paket Ringkas",
                               sedang: "Paket Standar",
@@ -216,7 +217,7 @@ export default function CategorySection({
                     </div>
 
                     <p className="mt-2 text-sm leading-6 text-gray-500">
-                      {isGrammar
+                      {isPackageCategory
                         ? {
                             singkat: "5 Soal",
                             sedang: "10 Soal",
@@ -252,7 +253,3 @@ export default function CategorySection({
     </div>
   );
 }
-
-
-
-

@@ -28,6 +28,8 @@ export default function PreviewSection({
   const CategoryIcon = selectedCategoryInfo?.icon || BookOpen;
   const categoryLabel = selectedCategoryInfo?.title || selectedCategory;
   const isGrammar = selectedCategory === "Grammar";
+  const isReading = selectedCategory === "Reading";
+  const isPackageCategory = isGrammar || isReading;
 
   const levelLabels = {
     singkat: "Paket Ringkas",
@@ -43,19 +45,12 @@ export default function PreviewSection({
 
   const normalizedLevel = String(selectedLevel || "").toLowerCase();
 
-  const readingLevelLabels = {
-    singkat: "Singkat",
-    sedang: "Sedang",
-    panjang: "Panjang",
-  };
 
-  const levelLabel = isGrammar
+  const levelLabel = isPackageCategory
     ? levelLabels[normalizedLevel] || selectedLevel
-    : selectedCategory === "Reading"
-      ? readingLevelLabels[normalizedLevel] || selectedLevel
-      : selectedLevel;
+    : selectedLevel;
 
-  const levelDescription = isGrammar || selectedCategory === "Reading"
+  const levelDescription = isPackageCategory
     ? `${questionCounts[normalizedLevel] || 0} Soal`
     : selectedLevel;
 
@@ -86,7 +81,7 @@ export default function PreviewSection({
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-gray-500">
-            Periksa kembali kategori dan {isGrammar ? "paket" : "tingkat"} latihan
+            Periksa kembali kategori dan {isPackageCategory ? "paket" : "tingkat"} latihan
             sebelum memulai pengerjaan.
           </p>
 
@@ -105,14 +100,14 @@ export default function PreviewSection({
             <div className="rounded-xl bg-[#f5faf6] p-4">
               <div className="flex items-center gap-2 text-gray-500">
                 <BookOpen size={17} />
-                <span className="text-xs font-medium">{isGrammar ? "Paket Latihan" : "Tingkat Latihan"}</span>
+                <span className="text-xs font-medium">{isPackageCategory ? "Paket Latihan" : "Tingkat Latihan"}</span>
               </div>
 
               <p className="mt-3 text-base font-bold text-[#173d2d]">
                 {levelLabel}
               </p>
 
-              {(isGrammar || selectedCategory === "Reading") && (
+              {isPackageCategory && (
                 <p className="mt-1 text-sm font-medium text-[#0b9d4a]">
                   {levelDescription}
                 </p>
@@ -134,7 +129,7 @@ export default function PreviewSection({
 
                 <p className="mt-2 text-xs leading-6 text-[#37694c]">
                   Soal latihan akan disiapkan dan dipilih oleh sistem
-                  berdasarkan kategori serta {isGrammar ? "paket" : "tingkat"} latihan
+                  berdasarkan kategori serta {isPackageCategory ? "paket" : "tingkat"} latihan
                   yang kamu pilih. Pastikan kamu siap sebelum memulai pengerjaan.
                 </p>
               </div>
@@ -168,5 +163,3 @@ export default function PreviewSection({
     </div>
   );
 }
-
-

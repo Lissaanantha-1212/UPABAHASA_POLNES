@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layers, FileQuestion, ClipboardList, RefreshCw, Power, Package,
   Headphones, BookOpen, AlertCircle, Plus, Pencil, Trash2,
@@ -659,6 +659,7 @@ export default function QuizCategorySection({ category, onNotify }) {
             category === 'structure' ? '' : 'sm:grid-cols-3'
           } gap-3`}
         >
+          {category !== 'reading' && (
           <div className="rounded-xl border border-green-200 bg-green-50 p-4">
             <p className="text-xs font-medium text-green-700">Total Soal</p>
             <p className="mt-1 text-2xl font-bold text-[#0a3d2e]">
@@ -666,6 +667,7 @@ export default function QuizCategorySection({ category, onNotify }) {
             </p>
             <p className="text-xs text-green-700">Seluruh soal dalam bank</p>
           </div>
+          )}
 
           {category === 'reading' ? (
             <>
@@ -937,7 +939,7 @@ export default function QuizCategorySection({ category, onNotify }) {
                 aria-label="Tutup modal"
                 className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 disabled:opacity-40"
               >
-                <span className="text-xl leading-none">×</span>
+                <span className="text-xl leading-none">Ã—</span>
               </button>
             </div>
 
@@ -1007,7 +1009,7 @@ export default function QuizCategorySection({ category, onNotify }) {
                     {excelFile ? 'Ganti file Excel' : 'Klik untuk memilih file Excel'}
                   </span>
                   <span className="mt-1 text-xs text-gray-500">
-                    Format .xlsx · Maksimal 5 MB
+                    Format .xlsx Â· Maksimal 5 MB
                   </span>
                 </button>
 
@@ -1095,8 +1097,4 @@ export default function QuizCategorySection({ category, onNotify }) {
     </div>
   );
 }
-
-
-
-
 

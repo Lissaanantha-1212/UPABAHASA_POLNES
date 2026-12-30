@@ -149,6 +149,8 @@ export default function PaketKuisModal({
 
   const [name, setName] = useState('');
   const [level, setLevel] = useState('');
+  const [readingStep, setReadingStep] = useState(1);
+  const [readingMethod, setReadingMethod] = useState('');
   const [stimulusNote, setStimulusNote] = useState('');
   const [readingText, setReadingText] = useState('');
   const [audioFile, setAudioFile] = useState(null);
@@ -163,6 +165,8 @@ export default function PaketKuisModal({
     if (!initialData) {
       setName('');
       setLevel('');
+      setReadingStep(1);
+      setReadingMethod('');
       setStimulusNote('');
       setReadingText('');
       setAudioFile(null);
@@ -177,6 +181,8 @@ export default function PaketKuisModal({
 
     setName(initialData.name || '');
     setLevel(initialData.level || '');
+    setReadingStep(category === 'reading' ? 3 : 1);
+    setReadingMethod(category === 'reading' ? 'manual' : '');
     setStimulusNote(initialData.stimulus_note || '');
     setReadingText(initialData.reading_text || '');
     setAudioFile(null);
@@ -186,7 +192,7 @@ export default function PaketKuisModal({
     setExcelPreview([]);
     setExcelFileName('');
     setExcelError('');
-  }, [initialData]);
+  }, [initialData, category]);
 
   const handleLevelChange = (nextLevel) => {
     const requiredCount = READING_LEVELS[nextLevel];
@@ -206,21 +212,10 @@ export default function PaketKuisModal({
     }
 
     setLevel(nextLevel);
-
-    setQuestions((current) => {
-      if (current.length >= requiredCount) {
-        return current.slice(0, requiredCount);
-      }
-
-      return [
-        ...current,
-        ...Array.from(
-          { length: requiredCount - current.length },
-          () => createEmptyQuestion()
-        ),
-      ];
-    });
-
+    setQuestions((current) => current.slice(0, requiredCount));
+    setExcelPreview([]);
+    setExcelFileName('');
+    setExcelError('');
     setError('');
   };
   const updateQuestion = (index, field, value) => {
@@ -294,9 +289,24 @@ export default function PaketKuisModal({
     );
   };
 
-  const addQuestion = () =>
-    setQuestions((current) => [...current, createEmptyQuestion()]);
+  const addQuestion = () => {
+    if (category === 'reading') {
+      const requiredCount = READING_LEVELS[level];
 
+      if (!requiredCount) {
+        setError('Pilih Paket Reading terlebih dahulu.');
+        return;
+      }
+
+      if (questions.length >= requiredCount) {
+        setError(`Paket ini maksimal ${requiredCount} soal.`);
+        return;
+      }
+    }
+
+    setQuestions((current) => [...current, createEmptyQuestion()]);
+    setError('');
+  };
   const removeQuestion = (index) =>
     setQuestions((current) => current.filter((_, i) => i !== index));
 
@@ -364,7 +374,7 @@ export default function PaketKuisModal({
       const requiredCount = READING_LEVELS[level];
 
       if (!requiredCount) {
-        setExcelError('Pilih tingkat paket Reading terlebih dahulu.');
+        setExcelError('Pilih Paket Reading terlebih dahulu.');
         return;
       }
 
@@ -461,12 +471,12 @@ export default function PaketKuisModal({
       const requiredCount = READING_LEVELS[level];
 
       if (!requiredCount) {
-        setError('Pilih tingkat paket Reading terlebih dahulu.');
+        setError('Pilih Paket Reading terlebih dahulu.');
         return;
       }
 
       if (questions.length !== requiredCount) {
-        setError('Paket Reading tingkat ' + level + ' wajib memiliki tepat ' + requiredCount + ' soal. Saat ini terdapat ' + questions.length + ' soal.');
+        setError('Paket Reading ' + level + ' wajib memiliki tepat ' + requiredCount + ' soal. Saat ini terdapat ' + questions.length + ' soal.');
         return;
       }
     }
@@ -595,7 +605,145 @@ export default function PaketKuisModal({
           onSubmit={handleSubmit}
           className="flex-1 space-y-6 overflow-y-auto p-6"
         >
-          <section className="space-y-4">
+          {category === 'reading' && readingStep === 1 && (
+            <section className="space-y-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#10a85a]">
+                  LANGKAH 1 DARI 3
+                </p>
+                <h4 className="mt-2 text-lg font-bold text-[#0a3d2e]">
+                  Pilih Paket Reading
+                </h4>
+                <p className="mt-1 text-sm text-gray-500">
+                  Tentukan jumlah soal untuk paket Reading yang akan dibuat.
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Paket Reading <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={level}
+                  onChange={(event) => handleLevelChange(event.target.value)}
+                  disabled={saving}
+                  className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#10C35D]"
+                >
+                  <option value="">Pilih Paket Reading</option>
+                  <option value="singkat">Paket Singkat (5 soal)</option>
+                  <option value="sedang">Paket Standar (10 soal)</option>
+                  <option value="panjang">Paket Lengkap (15 soal)</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end border-t border-gray-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setReadingStep(2);
+                  }}
+                  disabled={saving || !level}
+                  className="rounded-lg bg-[#10C35D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Lanjutkan
+                </button>
+              </div>
+            </section>
+          )}
+
+          {category === 'reading' && readingStep === 2 && (
+            <section className="space-y-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#10a85a]">
+                  LANGKAH 2 DARI 3
+                </p>
+                <h4 className="mt-2 text-lg font-bold text-[#0a3d2e]">
+                  Pilih Metode Input Soal
+                </h4>
+                <p className="mt-1 text-sm text-gray-500">
+                  Pilih cara memasukkan soal ke dalam paket Reading.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setReadingMethod('manual')}
+                  className={`rounded-xl border-2 p-5 text-left transition ${
+                    readingMethod === 'manual'
+                      ? 'border-[#10C35D] bg-green-50'
+                      : 'border-gray-200 hover:border-green-300'
+                  }`}
+                >
+                  <BookOpen size={26} className="mb-3 text-[#0a3d2e]" />
+                  <p className="font-bold text-[#0a3d2e]">Input Manual</p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Tambahkan dan isi soal satu per satu melalui formulir.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setReadingMethod('excel')}
+                  className={`rounded-xl border-2 p-5 text-left transition ${
+                    readingMethod === 'excel'
+                      ? 'border-[#10C35D] bg-green-50'
+                      : 'border-gray-200 hover:border-green-300'
+                  }`}
+                >
+                  <FileSpreadsheet size={26} className="mb-3 text-[#0a3d2e]" />
+                  <p className="font-bold text-[#0a3d2e]">Import Excel</p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Masukkan kumpulan soal menggunakan template Excel.
+                  </p>
+                </button>
+              </div>
+
+              <div className="flex justify-between border-t border-gray-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setReadingStep(1);
+                  }}
+                  disabled={saving}
+                  className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+                >
+                  Kembali
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setReadingStep(3);
+                  }}
+                  disabled={saving || !readingMethod}
+                  className="rounded-lg bg-[#10C35D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Lanjutkan
+                </button>
+              </div>
+            </section>
+          )}
+          {(category !== 'reading' || readingStep === 3) && (
+<section className="space-y-4">
+            {category === 'reading' && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setReadingStep(2);
+                  }}
+                  disabled={saving}
+                  className="text-sm font-semibold text-[#0a3d2e] hover:underline"
+                >
+                  ← Kembali ke Pilih Metode
+                </button>
+              </div>
+            )}
             <h4 className="font-bold text-[#0a3d2e]">
               Informasi Paket
             </h4>
@@ -622,27 +770,7 @@ export default function PaketKuisModal({
               </p>
             </div>
 
-            {category === 'reading' && (
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Tingkat Paket Reading <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={level}
-                  onChange={(event) => handleLevelChange(event.target.value)}
-                  disabled={saving}
-                  className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#10C35D]"
-                >
-                  <option value="">Pilih tingkat paket</option>
-                  <option value="singkat">Singkat (5 soal)</option>
-                  <option value="sedang">Sedang (10 soal)</option>
-                  <option value="panjang">Panjang (15 soal)</option>
-                </select>
-                <p className="mt-1 text-xs text-gray-400">
-                  Jumlah soal akan disesuaikan otomatis berdasarkan tingkat paket.
-                </p>
-              </div>
-            )}
+
 
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
@@ -771,9 +899,12 @@ export default function PaketKuisModal({
             )}
           </section>
 
+                    )}
+
           <div className="border-t border-gray-100" />
 
-          <section className="space-y-3">
+          {(category !== 'reading' || (readingStep === 3 && readingMethod === 'excel')) && (
+<section className="space-y-3">
             <div>
               <h4 className="font-bold text-[#0a3d2e]">
                 Import Soal Paket dari Excel
@@ -926,9 +1057,12 @@ export default function PaketKuisModal({
             )}
           </section>
 
+                    )}
+
           <div className="border-t border-gray-100" />
 
-          <section className="space-y-4">
+          {(category !== 'reading' || (readingStep === 3 && readingMethod === 'manual')) && (
+<section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="font-bold text-[#0a3d2e]">
@@ -946,7 +1080,7 @@ export default function PaketKuisModal({
                 </p>
               </div>
 
-              {category !== 'reading' && (
+              {(category !== 'reading' || readingMethod === 'manual') && (
               <button
                 type="button"
                 onClick={addQuestion}
@@ -982,7 +1116,7 @@ export default function PaketKuisModal({
                     Soal {index + 1}
                   </h5>
 
-                  {category !== 'reading' && (
+                  {(category !== 'reading' || readingMethod === 'manual') && (
                   <button
                     type="button"
                     onClick={() => removeQuestion(index)}
@@ -1146,6 +1280,8 @@ export default function PaketKuisModal({
             ))}
           </section>
 
+                    )}
+
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-red-100 bg-red-50 p-3 text-red-600">
               <AlertCircle size={17} className="mt-0.5 shrink-0" />
@@ -1163,7 +1299,8 @@ export default function PaketKuisModal({
               Batal
             </button>
 
-            <button
+            {(category !== 'reading' || readingStep === 3) && (
+<button
               type="submit"
               disabled={saving}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#10C35D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-600 disabled:opacity-60"
@@ -1180,6 +1317,7 @@ export default function PaketKuisModal({
                 </>
               )}
             </button>
+            )}
           </div>
         </form>
       </div>
