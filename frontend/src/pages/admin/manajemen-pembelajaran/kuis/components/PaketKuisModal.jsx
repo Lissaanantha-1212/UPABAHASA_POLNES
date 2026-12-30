@@ -903,7 +903,7 @@ export default function PaketKuisModal({
 
           <div className="border-t border-gray-100" />
 
-          {(category !== 'reading' || (readingStep === 3 && readingMethod === 'excel')) && (
+          {(category !== 'reading' || (readingStep === 3 && readingMethod === 'excel' && questions.length === 0)) && (
 <section className="space-y-3">
             <div>
               <h4 className="font-bold text-[#0a3d2e]">
@@ -1061,7 +1061,7 @@ export default function PaketKuisModal({
 
           <div className="border-t border-gray-100" />
 
-          {(category !== 'reading' || (readingStep === 3 && readingMethod === 'manual')) && (
+          {(category !== 'reading' || (readingStep === 3 && (readingMethod === 'manual' || (readingMethod === 'excel' && questions.length > 0)))) && (
 <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
