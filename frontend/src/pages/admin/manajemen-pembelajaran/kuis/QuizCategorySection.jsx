@@ -672,7 +672,7 @@ export default function QuizCategorySection({ category, onNotify }) {
           {category === 'reading' ? (
             <>
               <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-medium text-gray-500">Total Paket Singkat</p>
+                <p className="text-xs font-medium text-gray-500">Total Paket Ringkas</p>
                 <p className="mt-1 text-2xl font-bold text-gray-800">
                   {totalShortPackageCount}
                 </p>
@@ -680,7 +680,7 @@ export default function QuizCategorySection({ category, onNotify }) {
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-medium text-gray-500">Total Paket Sedang</p>
+                <p className="text-xs font-medium text-gray-500">Total Paket Standar</p>
                 <p className="mt-1 text-2xl font-bold text-gray-800">
                   {totalMediumPackageCount}
                 </p>
@@ -688,7 +688,7 @@ export default function QuizCategorySection({ category, onNotify }) {
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-medium text-gray-500">Total Paket Panjang</p>
+                <p className="text-xs font-medium text-gray-500">Total Paket Lengkap</p>
                 <p className="mt-1 text-2xl font-bold text-gray-800">
                   {totalLongPackageCount}
                 </p>

@@ -214,6 +214,7 @@ const getBankItems = asyncHandler(async (req, res) => {
                 'package' AS type,
                 p.id,
                 p.category,
+                p.level,
                 p.name,
                 p.is_active,
                 p.created_at,
