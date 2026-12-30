@@ -730,18 +730,38 @@ export default function PaketKuisModal({
           {(category !== 'reading' || readingStep === 3) && (
 <section className="space-y-4">
             {category === 'reading' && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError('');
-                    setReadingStep(2);
-                  }}
-                  disabled={saving}
-                  className="text-sm font-semibold text-[#0a3d2e] hover:underline"
-                >
-                  ← Kembali ke Pilih Metode
-                </button>
+              <div className="space-y-4">
+                {isEditing && (
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      Paket Reading <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={level}
+                      onChange={(event) => handleLevelChange(event.target.value)}
+                      disabled={saving}
+                      className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#10C35D]"
+                    >
+                      <option value="">Pilih Paket Reading</option>
+                      <option value="singkat">Paket Singkat (5 soal)</option>
+                      <option value="sedang">Paket Standar (10 soal)</option>
+                      <option value="panjang">Paket Lengkap (15 soal)</option>
+                    </select>
+                  </div>
+                )}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setReadingStep(2);
+                    }}
+                    disabled={saving}
+                    className="text-sm font-semibold text-[#0a3d2e] hover:underline"
+                  >
+                    ← Kembali ke Pilih Metode
+                  </button>
+                </div>
               </div>
             )}
             <h4 className="font-bold text-[#0a3d2e]">
