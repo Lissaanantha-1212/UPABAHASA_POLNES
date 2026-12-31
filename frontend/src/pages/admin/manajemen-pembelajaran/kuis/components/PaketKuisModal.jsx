@@ -195,24 +195,7 @@ export default function PaketKuisModal({
   }, [initialData, category]);
 
   const handleLevelChange = (nextLevel) => {
-    const requiredCount = READING_LEVELS[nextLevel];
-
-    if (!requiredCount) {
-      setLevel('');
-      setQuestions([]);
-      return;
-    }
-
-    if (requiredCount < questions.length) {
-      const confirmed = window.confirm(
-        `Tier ini hanya membutuhkan ${requiredCount} soal. ${questions.length - requiredCount} soal terakhir akan dihapus. Lanjutkan?`
-      );
-
-      if (!confirmed) return;
-    }
-
     setLevel(nextLevel);
-    setQuestions((current) => current.slice(0, requiredCount));
     setExcelPreview([]);
     setExcelFileName('');
     setExcelError('');
@@ -476,7 +459,15 @@ export default function PaketKuisModal({
       }
 
       if (questions.length !== requiredCount) {
-        setError('Paket Reading ' + level + ' wajib memiliki tepat ' + requiredCount + ' soal. Saat ini terdapat ' + questions.length + ' soal.');
+        const packageName = {
+          singkat: 'Paket Singkat',
+          sedang: 'Paket Standar',
+          panjang: 'Paket Lengkap',
+        }[level];
+
+        setError(
+          `${packageName} wajib memiliki tepat ${requiredCount} soal. Saat ini terdapat ${questions.length} soal. Silakan sesuaikan jumlah soal sebelum menyimpan.`
+        );
         return;
       }
     }
