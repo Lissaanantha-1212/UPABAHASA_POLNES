@@ -19,6 +19,8 @@ const asyncHandler = (fn) => (req, res, next) =>
     Promise.resolve(fn(req, res, next)).catch(next);
 
 const validCategory = (value) => CATEGORIES.includes(value);
+const LEVELS = ['singkat', 'sedang', 'panjang'];
+const validLevel = (value) => LEVELS.includes(value);
 
 const parseJson = (value, fallback = null) => {
     if (value === null || value === undefined) return fallback;
@@ -477,6 +479,7 @@ const createPackage = asyncHandler(async (req, res) => {
     const stimulusNote = String(req.body.stimulus_note || '').trim();
     const readingText = String(req.body.reading_text || '').trim();
     const readingInstruction = String(req.body.reading_instruction || '').trim();
+    const level = category === 'reading' ? String(req.body.level || '').trim() : null;
     const selectedAudioPath = String(req.body.audio_path || '').trim();
 
     if (!validCategory(category)) {
@@ -547,6 +550,26 @@ const createPackage = asyncHandler(async (req, res) => {
         });
     }
 
+    const requiredQuestionCounts = {
+        singkat: 5,
+        sedang: 10,
+        panjang: 15
+    };
+
+    if (category === 'reading' && !validLevel(level)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Pilih level Reading yang valid.'
+        });
+    }
+
+    if (category === 'reading' && questions.length !== requiredQuestionCounts[level]) {
+        return res.status(400).json({
+            success: false,
+            message: 'Jumlah soal Reading tidak sesuai level paket.'
+        });
+    }
+
     for (let index = 0; index < questions.length; index++) {
         const validationError = validateQuestion(questions[index]);
 
@@ -594,9 +617,10 @@ const createPackage = asyncHandler(async (req, res) => {
                 reading_text,
                 reading_instruction,
                 stimulus_note,
+                level,
                 is_active
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, FALSE)
             RETURNING *`,
             [
                 category,
@@ -605,7 +629,8 @@ const createPackage = asyncHandler(async (req, res) => {
                 audioDuration,
                 readingText || null,
                 readingInstruction || null,
-                stimulusNote
+                stimulusNote,
+                level
             ]
         );
 
@@ -685,6 +710,8 @@ const updatePackage = asyncHandler(async (req, res) => {
     const stimulusNote = String(req.body.stimulus_note || '').trim();
     const readingText = String(req.body.reading_text || '').trim();
     const readingInstruction = String(req.body.reading_instruction || '').trim();
+    const hasLevelUpdate = Object.prototype.hasOwnProperty.call(req.body, 'level');
+    const requestedLevel = String(req.body.level || '').trim();
     const selectedAudioPath = String(req.body.audio_path || '').trim();
     const questions = parseJson(req.body.questions, null);
 
@@ -779,6 +806,34 @@ const updatePackage = asyncHandler(async (req, res) => {
         }
 
         const existing = existingResult.rows[0];
+        const nextLevel = category === 'reading'
+            ? (hasLevelUpdate ? requestedLevel : existing.level)
+            : null;
+
+        const requiredQuestionCounts = {
+            singkat: 5,
+            sedang: 10,
+            panjang: 15
+        };
+
+        if (category === 'reading' && !validLevel(nextLevel)) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({
+                success: false,
+                message: 'Pilih level Reading yang valid.'
+            });
+        }
+
+        if (
+            category === 'reading' &&
+            questions.length !== requiredQuestionCounts[nextLevel]
+        ) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({
+                success: false,
+                message: 'Jumlah soal Reading tidak sesuai level paket.'
+            });
+        }
 
         if (existing.is_active) {
             await client.query('ROLLBACK');
@@ -837,8 +892,9 @@ const updatePackage = asyncHandler(async (req, res) => {
                  reading_text = $5,
                  reading_instruction = $6,
                  stimulus_note = $7,
+                 level = $8,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id = $8
+             WHERE id = $9
              RETURNING *`,
             [
                 category,
@@ -848,6 +904,7 @@ const updatePackage = asyncHandler(async (req, res) => {
                 readingText || null,
                 readingInstruction || null,
                 stimulusNote,
+                nextLevel,
                 id
             ]
         );
