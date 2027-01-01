@@ -57,6 +57,7 @@ export default function QuizCategorySection({ category, onNotify }) {
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const excelInputRef = useRef(null);
   const [selectedKeys, setSelectedKeys] = useState([]);
+  const [selectedReadingLevel, setSelectedReadingLevel] = useState(null);
   const audioRef = useRef(null);
   const [playingAudioKey, setPlayingAudioKey] = useState(null);
 
@@ -318,9 +319,20 @@ export default function QuizCategorySection({ category, onNotify }) {
   };
 
   // Aksi massal untuk paket dan soal mandiri
-  const selectableItems = items;
+  const displayItems =
+    category === 'reading' &&
+    activeTab === 'all' &&
+    selectedReadingLevel
+      ? items.filter(
+          (item) =>
+            item.type === 'package' &&
+            item.level === selectedReadingLevel
+        )
+      : items;
 
-  const selectedItems = items.filter((item) =>
+  const selectableItems = displayItems;
+
+  const selectedItems = displayItems.filter((item) =>
     selectedKeys.includes(`${item.type}-${item.id}`)
   );
 
@@ -671,29 +683,64 @@ export default function QuizCategorySection({ category, onNotify }) {
 
           {category === 'reading' ? (
             <>
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-medium text-gray-500">Total Paket Ringkas</p>
-                <p className="mt-1 text-2xl font-bold text-gray-800">
-                  {totalShortPackageCount}
-                </p>
-                <p className="text-xs text-gray-500">Paket Reading 5 soal</p>
-              </div>
+              {[
+                {
+                  level: 'singkat',
+                  label: 'Ringkas',
+                  count: totalShortPackageCount,
+                  description: 'Paket Reading 5 soal',
+                },
+                {
+                  level: 'sedang',
+                  label: 'Standar',
+                  count: totalMediumPackageCount,
+                  description: 'Paket Reading 10 soal',
+                },
+                {
+                  level: 'panjang',
+                  label: 'Lengkap',
+                  count: totalLongPackageCount,
+                  description: 'Paket Reading 15 soal',
+                },
+              ].map((packageLevel) => {
+                const isSelected = selectedReadingLevel === packageLevel.level;
 
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-medium text-gray-500">Total Paket Standar</p>
-                <p className="mt-1 text-2xl font-bold text-gray-800">
-                  {totalMediumPackageCount}
-                </p>
-                <p className="text-xs text-gray-500">Paket Reading 10 soal</p>
-              </div>
-
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-medium text-gray-500">Total Paket Lengkap</p>
-                <p className="mt-1 text-2xl font-bold text-gray-800">
-                  {totalLongPackageCount}
-                </p>
-                <p className="text-xs text-gray-500">Paket Reading 15 soal</p>
-              </div>
+                return (
+                  <button
+                    key={packageLevel.level}
+                    type="button"
+                    onClick={() => {
+                      setSelectedReadingLevel(
+                        isSelected ? null : packageLevel.level
+                      );
+                      setSelectedKeys([]);
+                    }}
+                    aria-pressed={isSelected}
+                    className={`rounded-xl border p-4 text-left transition-colors ${
+                      isSelected
+                        ? 'border-[#10C35D] bg-green-50 ring-1 ring-[#10C35D]'
+                        : 'border-gray-200 bg-white hover:border-green-300 hover:bg-green-50/40'
+                    }`}
+                  >
+                    <p className={`text-xs font-medium ${
+                      isSelected ? 'text-green-700' : 'text-gray-500'
+                    }`}>
+                      Total Paket {packageLevel.label}
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-gray-800">
+                      {packageLevel.count}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {packageLevel.description}
+                    </p>
+                    <p className={`mt-2 text-[11px] font-semibold ${
+                      isSelected ? 'text-green-700' : 'text-gray-400'
+                    }`}>
+                      {isSelected ? 'Filter aktif · Klik untuk reset' : 'Klik untuk melihat paket'}
+                    </p>
+                  </button>
+                );
+              })}
             </>
           ) : category !== 'structure' ? (
             <>
@@ -830,7 +877,7 @@ export default function QuizCategorySection({ category, onNotify }) {
         <div className="py-12 text-center text-sm text-gray-500">
           {loadingPackage ? 'Memuat detail paket...' : 'Memuat bank soal...'}
         </div>
-      ) : items.length === 0 ? (
+      ) : displayItems.length === 0 ? (
         <div className="border border-dashed border-gray-300 rounded-xl p-10 text-center">
           <Layers size={36} className="mx-auto mb-3 text-gray-300" />
           <h5 className="font-semibold text-gray-700">Belum Ada Item Soal</h5>
@@ -840,7 +887,7 @@ export default function QuizCategorySection({ category, onNotify }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {items.map((item) => {
+          {displayItems.map((item) => {
             const isPackage = item.type === 'package';
             const audioKey = `${item.type}-${item.id}`;
             const isPlayingAudio = playingAudioKey === audioKey;
@@ -862,7 +909,15 @@ export default function QuizCategorySection({ category, onNotify }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold text-gray-400">#{item.bank_number}</span>
                     <h6 className="font-semibold text-gray-800">{item.name || (isPackage ? 'Paket Soal' : 'Soal Mandiri')}</h6>
-                    <span className="text-[11px] px-2 py-1 rounded-full bg-gray-100 text-gray-600">{isPackage ? 'Paket Soal' : 'Soal Mandiri'}</span>
+                    <span className="text-[11px] px-2 py-1 rounded-full bg-gray-100 text-gray-600">{isPackage && category === 'reading'
+                      ? ({
+                          singkat: 'Ringkas',
+                          sedang: 'Standar',
+                          panjang: 'Lengkap',
+                        }[item.level] || 'Paket Soal')
+                      : isPackage
+                        ? 'Paket Soal'
+                        : 'Soal Mandiri'}</span>
                     <span className={`text-[11px] px-2 py-1 rounded-full font-semibold ${item.is_active ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
                       {item.is_active ? 'Aktif' : 'Nonaktif'}
                     </span>
